@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 
 import healthRoutes from "./routes/healthRoutes.js";
+import listingRoutes from "./routes/listingRoutes.js";
 
 const app = express();
 
@@ -9,7 +10,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Routes
+// API routes
 app.use("/api", healthRoutes);
+app.use("/api/listings", listingRoutes);
 
 export default app;

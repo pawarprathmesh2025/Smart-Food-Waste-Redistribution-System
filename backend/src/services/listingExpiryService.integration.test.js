@@ -30,43 +30,6 @@ async function assertFixtureReferencesExist() {
   }
 }
 
-async function assertNoOtherEligibleExpiryCandidates() {
-  const [rows] = await pool.query(`
-    SELECT fl.listing_id
-    FROM food_listings AS fl
-    WHERE fl.status IN ('AVAILABLE', 'MATCHED')
-      AND fl.safe_until <= NOW()
-
-      AND NOT EXISTS (
-        SELECT 1
-        FROM pickup_requests AS pr
-        WHERE pr.listing_id = fl.listing_id
-          AND pr.status IN ('PICKED_UP', 'DELIVERED')
-      )
-
-      AND NOT EXISTS (
-        SELECT 1
-        FROM pickup_requests AS pr
-        JOIN delivery_assignments AS da
-          ON da.pickup_request_id = pr.pickup_request_id
-        WHERE pr.listing_id = fl.listing_id
-          AND (
-            da.status IN ('IN_TRANSIT', 'DELIVERED')
-            OR da.pickup_started_at IS NOT NULL
-            OR da.picked_up_at IS NOT NULL
-            OR da.delivered_at IS NOT NULL
-          )
-      )
-    LIMIT 1
-  `);
-
-  assert.equal(
-    rows.length,
-    0,
-    "Test stopped: another eligible expired listing exists. Review existing data before running the integration test."
-  );
-}
-
 async function createExpiredListing(status) {
   const [result] = await pool.execute(
     `INSERT INTO food_listings (
@@ -129,11 +92,12 @@ test(
 
     try {
       await assertFixtureReferencesExist();
-      await assertNoOtherEligibleExpiryCandidates();
-
       listingId = await createExpiredListing("AVAILABLE");
 
-      const result = await expireStaleListings({ dryRun: false });
+            const result = await expireStaleListings({
+        dryRun: false,
+        listingIds: [listingId],
+      });
 
       assert.ok(
         result.expiredListingIds.includes(listingId),
@@ -173,8 +137,6 @@ test(
 
     try {
       await assertFixtureReferencesExist();
-      await assertNoOtherEligibleExpiryCandidates();
-
       listingId = await createExpiredListing("MATCHED");
 
       const [requestResult] = await pool.execute(
@@ -204,7 +166,10 @@ test(
         [pickupRequestId]
       );
 
-      const result = await expireStaleListings({ dryRun: false });
+           const result = await expireStaleListings({
+        dryRun: false,
+        listingIds: [listingId],
+      });
 
       assert.ok(
         result.skippedListings.some(

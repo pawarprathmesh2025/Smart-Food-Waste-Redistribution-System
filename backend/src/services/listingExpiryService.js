@@ -41,6 +41,7 @@ export function assessExpirySafety({
 export async function expireStaleListings({
   dryRun = true,
   dbPool = pool,
+  listingIds,
 } = {}) {
   const connection = await dbPool.getConnection();
 
@@ -51,14 +52,42 @@ export async function expireStaleListings({
   try {
     await connection.beginTransaction();
 
-    const [listings] = await connection.query(`
+    let candidatesSql = `
       SELECT listing_id, status, safe_until
       FROM food_listings
       WHERE status IN ('AVAILABLE', 'MATCHED')
         AND safe_until <= NOW()
-      ORDER BY listing_id
-      FOR UPDATE
-    `);
+    `;
+
+    const listingParams = [];
+
+    if (listingIds !== undefined) {
+      if (
+        !Array.isArray(listingIds) ||
+        listingIds.some(
+          (id) => !Number.isSafeInteger(id) || id <= 0
+        )
+      ) {
+        throw new TypeError(
+          "listingIds must be an array of positive safe integers."
+        );
+      }
+
+      if (listingIds.length === 0) {
+        candidatesSql += " AND 1 = 0";
+      } else {
+        const placeholders = listingIds.map(() => "?").join(", ");
+        candidatesSql += ` AND listing_id IN (${placeholders})`;
+        listingParams.push(...listingIds);
+      }
+    }
+
+    candidatesSql += " ORDER BY listing_id FOR UPDATE";
+
+    const [listings] =
+      listingParams.length > 0
+        ? await connection.execute(candidatesSql, listingParams)
+        : await connection.query(candidatesSql);
 
     for (const listing of listings) {
       const [requests] = await connection.execute(

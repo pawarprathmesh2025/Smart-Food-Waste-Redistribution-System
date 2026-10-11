@@ -19,12 +19,27 @@ const server = app.listen(PORT, () => {
 
     console.log(`${signal} received. Shutting down gracefully...`);
 
-    // Stop scheduled checks before closing the database pool.
-    stopExpiryScheduler();
+    // Stop scheduling new checks and wait for an active check.
+    const schedulerStopped = stopExpiryScheduler();
 
+    // Stop accepting new HTTP connections and allow active requests to finish.
     server.close(async (error) => {
       if (error) {
-        console.error("Error closing server:", error.message);
+        console.error("Error closing HTTP server:", error.message);
+        process.exitCode = 1;
+      } else {
+        console.log("HTTP server closed.");
+      }
+
+      try {
+        // The database pool must remain open until expiry work is finished.
+        await schedulerStopped;
+        console.log("Listing expiry scheduler stopped.");
+      } catch (schedulerError) {
+        console.error(
+          "Error stopping listing expiry scheduler:",
+          schedulerError.message
+        );
         process.exitCode = 1;
       }
 

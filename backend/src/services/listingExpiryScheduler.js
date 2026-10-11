@@ -1,51 +1,78 @@
+
 import { expireStaleListings } from "./listingExpiryService.js";
 
 const DEFAULT_INTERVAL_MS = 60_000;
 
 export function startListingExpiryScheduler({
   intervalMs = DEFAULT_INTERVAL_MS,
+  expireListings = expireStaleListings,
+  setIntervalFn = setInterval,
+  clearIntervalFn = clearInterval,
 } = {}) {
   if (!Number.isSafeInteger(intervalMs) || intervalMs < 1000) {
     throw new Error("Expiry scheduler interval must be at least 1000 ms.");
   }
 
-  let isRunning = false;
+  let stopped = false;
+  let inFlightRun = null;
 
-  async function runExpiryCheck() {
-    // Prevent another check from starting while one is in progress.
-    if (isRunning) {
-      return;
+  function runExpiryCheck() {
+    // Do not start work after shutdown or overlap another check.
+    if (stopped) {
+      return Promise.resolve();
     }
 
-    isRunning = true;
-
-    try {
-      const result = await expireStaleListings({ dryRun: false });
-
-      if (
-        result.expiredListingIds.length > 0 ||
-        result.skippedListings.length > 0
-      ) {
-        console.info("[Listing Expiry] Check completed:", {
-          candidatesFound: result.candidatesFound,
-          expiredListingIds: result.expiredListingIds,
-          skippedListings: result.skippedListings,
-        });
-      }
-    } catch (error) {
-      console.error("[Listing Expiry] Check failed:", error.message);
-    } finally {
-      isRunning = false;
+    if (inFlightRun) {
+      return inFlightRun;
     }
+
+    const runPromise = Promise.resolve()
+      .then(() => expireListings({ dryRun: false }))
+      .then((result) => {
+        if (
+          result.expiredListingIds.length > 0 ||
+          result.skippedListings.length > 0
+        ) {
+          console.info("[Listing Expiry] Check completed:", {
+            candidatesFound: result.candidatesFound,
+            expiredListingIds: result.expiredListingIds,
+            skippedListings: result.skippedListings,
+          });
+        }
+      })
+      .catch((error) => {
+        const details =
+          error instanceof Error
+            ? error.stack ?? error.message
+            : String(error);
+
+        console.error("[Listing Expiry] Check failed:", details);
+      })
+      .finally(() => {
+        if (inFlightRun === runPromise) {
+          inFlightRun = null;
+        }
+      });
+
+    inFlightRun = runPromise;
+    return runPromise;
   }
 
-  // Run once when the scheduler starts.
+  // Run once at startup.
   void runExpiryCheck();
 
-  // Repeat every minute.
-  const timer = setInterval(() => {
+  // Repeat at the configured interval.
+  const timer = setIntervalFn(() => {
     void runExpiryCheck();
   }, intervalMs);
 
-  return () => clearInterval(timer);
+  // Stop scheduling new work and wait for the active check to finish.
+  return async function stopListingExpiryScheduler() {
+    stopped = true;
+    clearIntervalFn(timer);
+
+    if (inFlightRun) {
+      await inFlightRun;
+    }
+  };
 }

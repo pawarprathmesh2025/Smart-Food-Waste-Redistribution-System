@@ -299,3 +299,75 @@ test("rolls back expiry when audit insertion fails", async () => {
     "rollback",
   ]);
 });
+
+test("rejects invalid listingIds before acquiring a database connection", async () => {
+  let connectionRequests = 0;
+
+  const dbPool = {
+    async getConnection() {
+      connectionRequests++;
+      throw new Error("Database connection should not be requested");
+    },
+  };
+
+  const invalidFilters = [
+    null,
+    "7",
+    [0],
+    [-1],
+    [1.5],
+    [Number.MAX_SAFE_INTEGER + 1],
+  ];
+
+  for (const listingIds of invalidFilters) {
+    await assert.rejects(
+      expireStaleListings({ listingIds, dbPool }),
+      {
+        name: "TypeError",
+        message: "listingIds must be an array of positive safe integers.",
+      }
+    );
+  }
+
+  assert.equal(connectionRequests, 0);
+});
+
+test("an empty listingIds array selects no listings", async () => {
+  const queries = [];
+  let rollbackCount = 0;
+
+  const connection = {
+    async beginTransaction() {},
+
+    async query(sql) {
+      queries.push(sql);
+      return [[], []];
+    },
+
+    async execute() {
+      assert.fail("No listing should be processed for an empty ID list");
+    },
+
+    async rollback() {
+      rollbackCount++;
+    },
+
+    async commit() {},
+
+    release() {},
+  };
+
+  const result = await expireStaleListings({
+    listingIds: [],
+    dbPool: {
+      async getConnection() {
+        return connection;
+      },
+    },
+  });
+
+  assert.equal(result.candidatesFound, 0);
+  assert.deepEqual(result.expiredListingIds, []);
+  assert.match(queries[0], /AND 1 = 0/);
+  assert.equal(rollbackCount, 1);
+});

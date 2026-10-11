@@ -43,8 +43,20 @@ export async function expireStaleListings({
   dbPool = pool,
   listingIds,
 } = {}) {
-  const connection = await dbPool.getConnection();
+  // Reject invalid filters before acquiring a database connection.
+  if (
+    listingIds !== undefined &&
+    (!Array.isArray(listingIds) ||
+      listingIds.some(
+        (id) => !Number.isSafeInteger(id) || id <= 0
+      ))
+  ) {
+    throw new TypeError(
+      "listingIds must be an array of positive safe integers."
+    );
+  }
 
+  const connection = await dbPool.getConnection();
   const planned = [];
   const skipped = [];
   const expired = [];
@@ -58,21 +70,9 @@ export async function expireStaleListings({
       WHERE status IN ('AVAILABLE', 'MATCHED')
         AND safe_until <= NOW()
     `;
-
     const listingParams = [];
 
     if (listingIds !== undefined) {
-      if (
-        !Array.isArray(listingIds) ||
-        listingIds.some(
-          (id) => !Number.isSafeInteger(id) || id <= 0
-        )
-      ) {
-        throw new TypeError(
-          "listingIds must be an array of positive safe integers."
-        );
-      }
-
       if (listingIds.length === 0) {
         candidatesSql += " AND 1 = 0";
       } else {
@@ -88,6 +88,7 @@ export async function expireStaleListings({
       listingParams.length > 0
         ? await connection.execute(candidatesSql, listingParams)
         : await connection.query(candidatesSql);
+
 
     for (const listing of listings) {
       const [requests] = await connection.execute(
@@ -117,25 +118,21 @@ export async function expireStaleListings({
         );
 
         assignments.push(...rows);
-      }
-
-      // Never automatically expire a listing if records indicate
-      // that pickup or delivery has started or completed.
-      // Never automatically expire a listing if pickup or delivery
-// has started or completed.
-const expirySafety = assessExpirySafety({
-  requests,
-  assignments,
-});
-
-if (!expirySafety.canExpire) {
-  skipped.push({
-    listingId: listing.listing_id,
-    reason: expirySafety.reason,
-  });
-  continue;
 }
+      // Never automatically expire a listing if pickup or delivery
+      // has started or completed.
+      const expirySafety = assessExpirySafety({
+        requests,
+        assignments,
+      });
 
+      if (!expirySafety.canExpire) {
+        skipped.push({
+          listingId: listing.listing_id,
+          reason: expirySafety.reason,
+        });
+        continue;
+      }
       const pickupRequestIds = requests
         .filter((request) =>
           ["PENDING", "ASSIGNED"].includes(request.status)

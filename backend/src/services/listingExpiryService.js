@@ -1,0 +1,182 @@
+import pool from "../config/db.js";
+
+/**
+ * Find expired listings and safely expire those that have not
+ * entered pickup/delivery in progress.
+ *
+ * dryRun defaults to true: inspect the planned changes without
+ * modifying any database records.
+ */
+export async function expireStaleListings({ dryRun = true } = {}) {
+  const connection = await pool.getConnection();
+
+  const planned = [];
+  const skipped = [];
+  const expired = [];
+
+  try {
+    await connection.beginTransaction();
+
+    const [listings] = await connection.query(`
+      SELECT listing_id, status, safe_until
+      FROM food_listings
+      WHERE status IN ('AVAILABLE', 'MATCHED')
+        AND safe_until <= NOW()
+      ORDER BY listing_id
+      FOR UPDATE
+    `);
+
+    for (const listing of listings) {
+      const [requests] = await connection.execute(
+        `SELECT pickup_request_id, status
+         FROM pickup_requests
+         WHERE listing_id = ?
+         ORDER BY pickup_request_id
+         FOR UPDATE`,
+        [listing.listing_id]
+      );
+
+      const assignments = [];
+
+      for (const request of requests) {
+        const [rows] = await connection.execute(
+          `SELECT
+             assignment_id,
+             status,
+             pickup_started_at,
+             picked_up_at,
+             delivered_at
+           FROM delivery_assignments
+           WHERE pickup_request_id = ?
+           ORDER BY assignment_id
+           FOR UPDATE`,
+          [request.pickup_request_id]
+        );
+
+        assignments.push(...rows);
+      }
+
+      // Never automatically expire a listing if records indicate
+      // that pickup or delivery has started or completed.
+      const pickupInProgressOrComplete = requests.some(
+        (request) =>
+          ["PICKED_UP", "DELIVERED"].includes(request.status)
+      );
+
+      const deliveryInProgressOrComplete = assignments.some(
+        (assignment) =>
+          ["IN_TRANSIT", "DELIVERED"].includes(assignment.status) ||
+          assignment.pickup_started_at !== null ||
+          assignment.picked_up_at !== null ||
+          assignment.delivered_at !== null
+      );
+
+      if (
+        pickupInProgressOrComplete ||
+        deliveryInProgressOrComplete
+      ) {
+        skipped.push({
+          listingId: listing.listing_id,
+          reason:
+            "Pickup or delivery has started/completed; manual review required.",
+        });
+
+        continue;
+      }
+
+      const pickupRequestIds = requests
+        .filter((request) =>
+          ["PENDING", "ASSIGNED"].includes(request.status)
+        )
+        .map((request) => request.pickup_request_id);
+
+      const assignmentIds = assignments
+        .filter(
+          (assignment) =>
+            assignment.status === "ASSIGNED" &&
+            assignment.pickup_started_at === null &&
+            assignment.picked_up_at === null &&
+            assignment.delivered_at === null
+        )
+        .map((assignment) => assignment.assignment_id);
+
+      const plan = {
+        listingId: listing.listing_id,
+        previousStatus: listing.status,
+        safeUntil: listing.safe_until,
+        pickupRequestIdsToCancel: pickupRequestIds,
+        assignmentIdsToCancel: assignmentIds,
+        newStatus: "EXPIRED",
+      };
+
+      planned.push(plan);
+
+      if (dryRun) {
+        continue;
+      }
+
+      // Cancel only assignments that have not started.
+      for (const assignmentId of assignmentIds) {
+        await connection.execute(
+          `UPDATE delivery_assignments
+           SET status = 'CANCELLED'
+           WHERE assignment_id = ?
+             AND status = 'ASSIGNED'
+             AND pickup_started_at IS NULL
+             AND picked_up_at IS NULL
+             AND delivered_at IS NULL`,
+          [assignmentId]
+        );
+      }
+
+      // Cancel pending/unstarted pickup requests.
+      for (const requestId of pickupRequestIds) {
+        await connection.execute(
+          `UPDATE pickup_requests
+           SET status = 'CANCELLED'
+           WHERE pickup_request_id = ?
+             AND status IN ('PENDING', 'ASSIGNED')`,
+          [requestId]
+        );
+      }
+
+      // Expire the listing while retaining its history.
+      const [updateResult] = await connection.execute(
+        `UPDATE food_listings
+         SET status = 'EXPIRED'
+         WHERE listing_id = ?
+           AND status IN ('AVAILABLE', 'MATCHED')
+           AND safe_until <= NOW()`,
+        [listing.listing_id]
+      );
+
+      if (updateResult.affectedRows === 1) {
+        expired.push(listing.listing_id);
+      } else {
+        throw new Error(
+          `Could not expire listing ${listing.listing_id}; transaction rolled back.`
+        );
+      }
+    }
+
+    if (dryRun) {
+      // No data changes are retained during a dry run.
+      await connection.rollback();
+    } else {
+      await connection.commit();
+    }
+
+    return {
+      dryRun,
+      candidatesFound: listings.length,
+      eligibleListings: planned,
+      expiredListingIds: expired,
+      skippedListings: skipped,
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}

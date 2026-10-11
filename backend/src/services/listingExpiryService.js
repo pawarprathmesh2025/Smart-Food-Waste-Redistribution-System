@@ -7,6 +7,37 @@ import pool from "../config/db.js";
  * dryRun defaults to true: inspect the planned changes without
  * modifying any database records.
  */
+export function assessExpirySafety({
+  requests = [],
+  assignments = [],
+} = {}) {
+  const pickupInProgressOrComplete = requests.some((request) =>
+    ["PICKED_UP", "DELIVERED"].includes(request.status)
+  );
+
+  const deliveryInProgressOrComplete = assignments.some(
+    (assignment) =>
+      ["IN_TRANSIT", "DELIVERED"].includes(assignment.status) ||
+      assignment.pickup_started_at != null ||
+      assignment.picked_up_at != null ||
+      assignment.delivered_at != null
+  );
+
+  if (pickupInProgressOrComplete || deliveryInProgressOrComplete) {
+    return {
+      canExpire: false,
+      reason:
+        "Pickup or delivery has started/completed; manual review required.",
+    };
+  }
+
+  return {
+    canExpire: true,
+    reason: null,
+  };
+}
+
+
 export async function expireStaleListings({ dryRun = true } = {}) {
   const connection = await pool.getConnection();
 
@@ -58,31 +89,20 @@ export async function expireStaleListings({ dryRun = true } = {}) {
 
       // Never automatically expire a listing if records indicate
       // that pickup or delivery has started or completed.
-      const pickupInProgressOrComplete = requests.some(
-        (request) =>
-          ["PICKED_UP", "DELIVERED"].includes(request.status)
-      );
+      // Never automatically expire a listing if pickup or delivery
+// has started or completed.
+const expirySafety = assessExpirySafety({
+  requests,
+  assignments,
+});
 
-      const deliveryInProgressOrComplete = assignments.some(
-        (assignment) =>
-          ["IN_TRANSIT", "DELIVERED"].includes(assignment.status) ||
-          assignment.pickup_started_at !== null ||
-          assignment.picked_up_at !== null ||
-          assignment.delivered_at !== null
-      );
-
-      if (
-        pickupInProgressOrComplete ||
-        deliveryInProgressOrComplete
-      ) {
-        skipped.push({
-          listingId: listing.listing_id,
-          reason:
-            "Pickup or delivery has started/completed; manual review required.",
-        });
-
-        continue;
-      }
+if (!expirySafety.canExpire) {
+  skipped.push({
+    listingId: listing.listing_id,
+    reason: expirySafety.reason,
+  });
+  continue;
+}
 
       const pickupRequestIds = requests
         .filter((request) =>

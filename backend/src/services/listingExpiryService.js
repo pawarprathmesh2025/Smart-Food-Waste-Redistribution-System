@@ -38,8 +38,11 @@ export function assessExpirySafety({
 }
 
 
-export async function expireStaleListings({ dryRun = true } = {}) {
-  const connection = await pool.getConnection();
+export async function expireStaleListings({
+  dryRun = true,
+  dbPool = pool,
+} = {}) {
+  const connection = await dbPool.getConnection();
 
   const planned = [];
   const skipped = [];
@@ -159,7 +162,6 @@ if (!expirySafety.canExpire) {
           [requestId]
         );
       }
-
       // Expire the listing while retaining its history.
       const [updateResult] = await connection.execute(
         `UPDATE food_listings
@@ -170,14 +172,33 @@ if (!expirySafety.canExpire) {
         [listing.listing_id]
       );
 
-      if (updateResult.affectedRows === 1) {
-        expired.push(listing.listing_id);
-      } else {
+      if (updateResult.affectedRows !== 1) {
         throw new Error(
           `Could not expire listing ${listing.listing_id}; transaction rolled back.`
         );
       }
-    }
+
+      // Record the status transition in the same transaction.
+      await connection.execute(
+        `INSERT INTO food_listing_status_history (
+           listing_id,
+           previous_status,
+           new_status,
+           reason,
+           changed_by_user_id
+         )
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          listing.listing_id,
+          listing.status,
+          "EXPIRED",
+          "SAFE_UNTIL_PASSED",
+          null,
+        ]
+      );
+
+      expired.push(listing.listing_id);
+    } // End of the listing loop
 
     if (dryRun) {
       // No data changes are retained during a dry run.

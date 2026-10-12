@@ -103,7 +103,10 @@ export async function getListings({ status, availableNow = false } = {}) {
   return rows;
 }
 
-export async function getListingById(listingId) {
+export async function getListingById(
+  listingId,
+  { dbPool = pool } = {}
+) {
   const sql = `
     SELECT
       fl.listing_id,
@@ -139,98 +142,137 @@ export async function getListingById(listingId) {
     LIMIT 1
   `;
 
-  const [rows] = await pool.execute(sql, [listingId]);
+  const [rows] = await dbPool.execute(sql, [listingId]);
 
   return rows.length > 0 ? rows[0] : null;
 }
 
 
-export async function createListing({
-  userId,
-  foodItemId,
-  quantity,
-  unit,
-  preparedAt = null,
-  availableFrom,
-  safeUntil,
-}) {
-  // Resolve the donor profile from the authenticated user.
-  const [donors] = await pool.execute(
-    `SELECT
-       fd.donor_id,
-       fd.verification_status,
-       u.status AS user_status
-     FROM food_donors AS fd
-     INNER JOIN users AS u
-       ON u.user_id = fd.user_id
-     WHERE fd.user_id = ?
-     LIMIT 1`,
-    [userId]
-  );
 
-  if (donors.length === 0) {
-    const error = new Error(
-      "The authenticated user does not have a donor profile."
+export async function createListing(
+  {
+    userId,
+    foodItemId,
+    quantity,
+    unit,
+    preparedAt = null,
+    availableFrom,
+    safeUntil,
+  },
+  { dbPool = pool } = {}
+) {
+  const connection = await dbPool.getConnection();
+  let listingId;
+
+  try {
+    await connection.beginTransaction();
+
+    // Resolve the donor profile from the authenticated user.
+    const [donors] = await connection.execute(
+      `SELECT
+         fd.donor_id,
+         fd.verification_status,
+         u.status AS user_status
+       FROM food_donors AS fd
+       INNER JOIN users AS u
+         ON u.user_id = fd.user_id
+       WHERE fd.user_id = ?
+       LIMIT 1`,
+      [userId]
     );
-    error.statusCode = 403;
-    throw error;
-  }
 
-  const donor = donors[0];
+    if (donors.length === 0) {
+      const error = new Error(
+        "The authenticated user does not have a donor profile."
+      );
+      error.statusCode = 403;
+      throw error;
+    }
 
-  if (donor.user_status !== "ACTIVE") {
-    const error = new Error("Your user account is not active.");
-    error.statusCode = 403;
-    throw error;
-  }
+    const donor = donors[0];
 
-  if (donor.verification_status !== "VERIFIED") {
-    const error = new Error(
-      "Only verified donors can create food listings."
+    if (donor.user_status !== "ACTIVE") {
+      const error = new Error("Your user account is not active.");
+      error.statusCode = 403;
+      throw error;
+    }
+
+    if (donor.verification_status !== "VERIFIED") {
+      const error = new Error(
+        "Only verified donors can create food listings."
+      );
+      error.statusCode = 403;
+      throw error;
+    }
+
+    // Verify that the requested food item exists.
+    const [foodItems] = await connection.execute(
+      `SELECT food_item_id
+       FROM food_items
+       WHERE food_item_id = ?`,
+      [foodItemId]
     );
-    error.statusCode = 403;
+
+    if (foodItems.length === 0) {
+      const error = new Error("Food item not found.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // Insert the listing with an explicit initial status.
+    const [result] = await connection.execute(
+      `INSERT INTO food_listings (
+         donor_id,
+         food_item_id,
+         quantity,
+         unit,
+         prepared_at,
+         available_from,
+         safe_until,
+         status
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'AVAILABLE')`,
+      [
+        donor.donor_id,
+        foodItemId,
+        quantity,
+        unit,
+        preparedAt,
+        availableFrom,
+        safeUntil,
+      ]
+    );
+
+    listingId = result.insertId;
+
+    // Record listing creation in the same transaction.
+    await connection.execute(
+      `INSERT INTO food_listing_status_history (
+         listing_id,
+         previous_status,
+         new_status,
+         reason,
+         changed_by_user_id
+       )
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        listingId,
+        null,
+        "AVAILABLE",
+        "LISTING_CREATED",
+        userId,
+      ]
+    );
+
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
     throw error;
+  } finally {
+    connection.release();
   }
 
-  // Verify that the requested food item exists.
-  const [foodItems] = await pool.execute(
-    `SELECT food_item_id
-     FROM food_items
-     WHERE food_item_id = ?`,
-    [foodItemId]
-  );
-
-  if (foodItems.length === 0) {
-    const error = new Error("Food item not found.");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // Insert using the donor ID resolved by the backend.
-  const [result] = await pool.execute(
-    `INSERT INTO food_listings (
-       donor_id,
-       food_item_id,
-       quantity,
-       unit,
-       prepared_at,
-       available_from,
-       safe_until
-     )
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [
-      donor.donor_id,
-      foodItemId,
-      quantity,
-      unit,
-      preparedAt,
-      availableFrom,
-      safeUntil,
-    ]
-  );
-
-  return getListingById(result.insertId);
+  // Return the created listing after the transaction commits.
+  return getListingById(listingId, { dbPool });
 }
-
-
 export { VALID_STATUSES };

@@ -3,7 +3,17 @@ import assert from "node:assert/strict";
 
 import { createListing } from "./listingService.js";
 
-function createMockPool({ failAuditInsert = false } = {}) {
+function createMockPool({
+  failAuditInsert = false,
+  donors = [
+    {
+      donor_id: 3,
+      verification_status: "VERIFIED",
+      user_status: "ACTIVE",
+    },
+  ],
+  foodItems = [{ food_item_id: 1 }],
+} = {}) {
   const calls = {
     events: [],
     auditParams: null,
@@ -24,22 +34,15 @@ function createMockPool({ failAuditInsert = false } = {}) {
         .toLowerCase();
 
       if (normalizedSql.includes("from food_donors as fd")) {
-        calls.events.push("find-donor");
+  calls.events.push("find-donor");
 
-        return [
-          [{
-            donor_id: 3,
-            verification_status: "VERIFIED",
-            user_status: "ACTIVE",
-          }],
-          [],
-        ];
-      }
+  return [donors, []];
+}
 
       if (normalizedSql.includes("from food_items")) {
-        calls.events.push("find-food-item");
-        return [[{ food_item_id: 1 }], []];
-      }
+  calls.events.push("find-food-item");
+  return [foodItems, []];
+}
 
       if (normalizedSql.startsWith("insert into food_listings")) {
         calls.events.push("listing-insert");
@@ -184,4 +187,85 @@ test("rolls back listing creation when audit insertion fails", async () => {
     mock.calls.events.includes("fetch-created-listing"),
     false
   );
+});
+
+
+test("rejects creation when the donor profile does not exist", async () => {
+  const mock = createMockPool({ donors: [] });
+
+  await assert.rejects(
+    createListing(validListingInput, { dbPool: mock.pool }),
+    (error) =>
+      error.statusCode === 403 &&
+      error.message.includes("does not have a donor profile")
+  );
+
+  assert.equal(mock.calls.commits, 0);
+  assert.equal(mock.calls.rollbacks, 1);
+  assert.equal(mock.calls.events.includes("listing-insert"), false);
+  assert.equal(mock.calls.events.includes("audit-insert"), false);
+});
+
+test("rejects creation when the donor account is inactive", async () => {
+  const mock = createMockPool({
+    donors: [
+      {
+        donor_id: 3,
+        verification_status: "VERIFIED",
+        user_status: "INACTIVE",
+      },
+    ],
+  });
+
+  await assert.rejects(
+    createListing(validListingInput, { dbPool: mock.pool }),
+    (error) =>
+      error.statusCode === 403 &&
+      error.message === "Your user account is not active."
+  );
+
+  assert.equal(mock.calls.commits, 0);
+  assert.equal(mock.calls.rollbacks, 1);
+  assert.equal(mock.calls.events.includes("listing-insert"), false);
+  assert.equal(mock.calls.events.includes("audit-insert"), false);
+});
+
+test("rejects creation when the donor is not verified", async () => {
+  const mock = createMockPool({
+    donors: [
+      {
+        donor_id: 3,
+        verification_status: "PENDING",
+        user_status: "ACTIVE",
+      },
+    ],
+  });
+
+  await assert.rejects(
+    createListing(validListingInput, { dbPool: mock.pool }),
+    (error) =>
+      error.statusCode === 403 &&
+      error.message.includes("verified donors")
+  );
+
+  assert.equal(mock.calls.commits, 0);
+  assert.equal(mock.calls.rollbacks, 1);
+  assert.equal(mock.calls.events.includes("listing-insert"), false);
+  assert.equal(mock.calls.events.includes("audit-insert"), false);
+});
+
+test("rejects creation when the food item does not exist", async () => {
+  const mock = createMockPool({ foodItems: [] });
+
+  await assert.rejects(
+    createListing(validListingInput, { dbPool: mock.pool }),
+    (error) =>
+      error.statusCode === 400 &&
+      error.message === "Food item not found."
+  );
+
+  assert.equal(mock.calls.commits, 0);
+  assert.equal(mock.calls.rollbacks, 1);
+  assert.equal(mock.calls.events.includes("listing-insert"), false);
+  assert.equal(mock.calls.events.includes("audit-insert"), false);
 });

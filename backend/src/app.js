@@ -1,8 +1,11 @@
+
 import express from "express";
 import cors from "cors";
 
 import healthRoutes from "./routes/healthRoutes.js";
 import listingRoutes from "./routes/listingRoutes.js";
+import donorRoutes from "./routes/donorRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -12,6 +15,42 @@ app.use(express.json());
 
 // API routes
 app.use("/api", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/donors", donorRoutes);
 app.use("/api/listings", listingRoutes);
+
+// Centralized error handler
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  let statusCode = err.statusCode || 500;
+  let message = err.message;
+
+  // Handle database uniqueness conflicts.
+  if (err.code === "ER_DUP_ENTRY") {
+    statusCode = 409;
+    message = "A record with this information already exists.";
+  }
+
+  if (
+    !Number.isInteger(statusCode) ||
+    statusCode < 400 ||
+    statusCode > 599
+  ) {
+    statusCode = 500;
+  }
+
+  if (statusCode >= 500) {
+    console.error("API Error:", err);
+    message = "An unexpected server error occurred.";
+  }
+
+  return res.status(statusCode).json({
+    success: false,
+    message,
+  });
+});
 
 export default app;

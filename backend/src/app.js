@@ -6,7 +6,8 @@ import healthRoutes from "./routes/healthRoutes.js";
 import listingRoutes from "./routes/listingRoutes.js";
 import donorRoutes from "./routes/donorRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
-
+import recipientRoutes from "./routes/recipientRoutes.js";
+import requirementRoutes from "./routes/requirementRoutes.js";
 const app = express();
 
 // Middleware
@@ -17,6 +18,8 @@ app.use(express.json());
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/donors", donorRoutes);
+app.use("/api/recipients", recipientRoutes);
+app.use("/api/requirements", requirementRoutes);
 app.use("/api/listings", listingRoutes);
 
 // Centralized error handler
@@ -26,7 +29,7 @@ app.use((err, req, res, next) => {
   }
 
   let statusCode = err.statusCode || 500;
-  let message = err.message;
+  let message = err.message || "An unexpected error occurred.";
 
   // Handle database uniqueness conflicts.
   if (err.code === "ER_DUP_ENTRY") {

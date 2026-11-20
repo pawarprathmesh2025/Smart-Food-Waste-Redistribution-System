@@ -256,7 +256,10 @@ export const updateRecipient = async (
     const recipient = recipients[0];
 
     // Enforce ownership unless the requester is ADMIN.
-    if (!isAdmin && recipient.user_id !== userId) {
+    if (
+      !isAdmin &&
+      Number(recipient.user_id) !== Number(userId)
+    ) {
       const error = new Error(
         "You are not allowed to update this recipient profile."
       );

@@ -196,6 +196,8 @@ test("rejects missing, invalid or past neededBy values", () => {
     "",
     "not-a-date",
     "2020-01-01T10:00:00",
+    "2099-02-30T12:00:00",
+    "2099-13-01T12:00:00",
   ]) {
     const result = validateCreateRequirementPayload({
       ...validPayload,

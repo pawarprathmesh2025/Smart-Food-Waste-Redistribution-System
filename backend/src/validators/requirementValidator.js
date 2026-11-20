@@ -7,7 +7,35 @@ function parseDateTime(value) {
     return null;
   }
 
-  const parsed = new Date(value);
+  const normalized = value.trim();
+
+  // Require a date and time, not just a date.
+  const dateParts = normalized.match(
+    /^(\d{4})-(\d{2})-(\d{2})[T ]/
+  );
+
+  if (!dateParts) {
+    return null;
+  }
+
+  const year = Number(dateParts[1]);
+  const month = Number(dateParts[2]);
+  const day = Number(dateParts[3]);
+
+  if (year < 1000 || month < 1 || month > 12) {
+    return null;
+  }
+
+  // Reject impossible calendar dates, including invalid leap days.
+  const daysInMonth = new Date(
+    Date.UTC(year, month, 0)
+  ).getUTCDate();
+
+  if (day < 1 || day > daysInMonth) {
+    return null;
+  }
+
+  const parsed = new Date(normalized);
 
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }

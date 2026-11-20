@@ -51,12 +51,12 @@ export const addRecipient = async (req, res, next) => {
     const validation = validateRecipientPayload(req.body);
 
     if (!validation.valid) {
-  return res.status(400).json({
-    success: false,
-    message: "Recipient validation failed.",
-    errors: validation.errors,
-  });
-}
+      return res.status(400).json({
+        success: false,
+        message: "Recipient validation failed.",
+        errors: validation.errors,
+      });
+    }
 
     const recipient = await createRecipient({
       userId,
@@ -127,7 +127,10 @@ export const fetchRecipientById = async (req, res, next) => {
 
     const isAdmin = req.user?.role === "ADMIN";
 
-    if (!isAdmin && recipient.user_id !== req.user?.userId) {
+    if (
+      !isAdmin &&
+      Number(recipient.user_id) !== Number(req.user?.userId)
+    ) {
       return res.status(404).json({
         success: false,
         message: "Recipient not found.",
@@ -157,13 +160,13 @@ export const editRecipient = async (req, res, next) => {
 
     const validation = validateRecipientPayload(req.body);
 
-  if (!validation.valid) {
-  return res.status(400).json({
-    success: false,
-    message: "Recipient validation failed.",
-    errors: validation.errors,
-  });
-}
+    if (!validation.valid) {
+      return res.status(400).json({
+        success: false,
+        message: "Recipient validation failed.",
+        errors: validation.errors,
+      });
+    }
 
     const isAdmin = req.user?.role === "ADMIN";
 

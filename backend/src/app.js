@@ -10,6 +10,8 @@ import recipientRoutes from "./routes/recipientRoutes.js";
 import requirementRoutes from "./routes/requirementRoutes.js";
 import pickupRoutes from "./routes/pickupRoutes.js";
 import matchingRoutes from "./routes/matchingRoutes.js";
+import volunteerRoutes from "./routes/volunteerRoutes.js";
+import deliveryRoutes from "./routes/deliveryRoutes.js";
 const app = express();
 
 // Middleware
@@ -25,6 +27,8 @@ app.use("/api/requirements", requirementRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/pickups", pickupRoutes);
 app.use("/api/matching", matchingRoutes);
+app.use("/api/volunteers", volunteerRoutes);
+app.use("/api/deliveries", deliveryRoutes);
 
 // Centralized error handler
 app.use((err, req, res, next) => {

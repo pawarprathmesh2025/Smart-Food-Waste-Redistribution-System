@@ -8,6 +8,8 @@ import donorRoutes from "./routes/donorRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import recipientRoutes from "./routes/recipientRoutes.js";
 import requirementRoutes from "./routes/requirementRoutes.js";
+import pickupRoutes from "./routes/pickupRoutes.js";
+import matchingRoutes from "./routes/matchingRoutes.js";
 const app = express();
 
 // Middleware
@@ -21,6 +23,8 @@ app.use("/api/donors", donorRoutes);
 app.use("/api/recipients", recipientRoutes);
 app.use("/api/requirements", requirementRoutes);
 app.use("/api/listings", listingRoutes);
+app.use("/api/pickups", pickupRoutes);
+app.use("/api/matching", matchingRoutes);
 
 // Centralized error handler
 app.use((err, req, res, next) => {

@@ -81,6 +81,31 @@ const ensureFoodItemMatchesCategory = async (
     );
   }
 };
+// Prevent editing or cancelling a requirement while
+// non-cancelled pickup requests are linked to it.
+const ensureNoActivePickupRequests = async (
+  connection,
+  requirementId
+) => {
+  const [pickupRequests] = await connection.execute(
+    `
+      SELECT pickup_request_id
+      FROM pickup_requests
+      WHERE requirement_id = ?
+        AND status <> 'CANCELLED'
+      LIMIT 1
+      FOR UPDATE
+    `,
+    [requirementId]
+  );
+
+  if (pickupRequests.length > 0) {
+    throw createError(
+      "This requirement cannot be changed while active pickup requests exist. Cancel those pickup requests first.",
+      409
+    );
+  }
+};
 
 // Get all requirements.
 // ADMIN access will be enforced by the route.
@@ -301,6 +326,10 @@ export const updateRequirement = async (
         409
       );
     }
+    await ensureNoActivePickupRequests(
+  connection,
+  requirementId
+);
 
     // Preserve existing values for fields not supplied.
     const updatedCategoryId =
@@ -427,6 +456,11 @@ export const cancelRequirement = async (
         409
       );
     }
+
+    await ensureNoActivePickupRequests(
+      connection,
+      requirementId
+    );
 
     await connection.execute(
       `UPDATE recipient_requirements

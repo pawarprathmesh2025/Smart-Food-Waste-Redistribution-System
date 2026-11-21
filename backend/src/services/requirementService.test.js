@@ -403,10 +403,19 @@ test("updates an owned OPEN requirement and preserves unspecified fields", async
 
   const { dbPool, calls } = createMockDb({
     connectionResults: [
-      [[existingRequirement], []],
-      [[{ category_id: 1 }], []],
-      [[{ food_item_id: 1, category_id: 1 }], []],
-      [{ affectedRows: 1 }, []],
+        [[existingRequirement], []],
+
+        // No active pickup requests exist.
+        [[], []],
+
+        // Validate category.
+        [[{ category_id: 1 }], []],
+
+        // Validate food item.
+        [[{ food_item_id: 1, category_id: 1 }], []],
+
+        // Update requirement.
+        [{ affectedRows: 1 }, []],
     ],
     detailRows: [updatedRequirement],
   });
@@ -428,15 +437,15 @@ test("updates an owned OPEN requirement and preserves unspecified fields", async
     "RELEASE",
   ]);
 
-  assert.equal(calls.connectionQueries.length, 4);
+  assert.equal(calls.connectionQueries.length, 5);
 
   assert.match(
-    calls.connectionQueries[3].sql,
+    calls.connectionQueries[4].sql,
     /UPDATE recipient_requirements/
   );
 
   assert.deepEqual(
-    calls.connectionQueries[3].params,
+    calls.connectionQueries[4].params,
     [
       1,
       1,
@@ -539,8 +548,13 @@ test("cancels an owned OPEN requirement", async () => {
 
   const { dbPool, calls } = createMockDb({
     connectionResults: [
-      [[existingRequirement], []],
-      [{ affectedRows: 1 }, []],
+        [[existingRequirement], []],
+
+        // No active pickup requests exist.
+        [[], []],
+
+        // Cancel requirement.
+        [{ affectedRows: 1 }, []],
     ],
     detailRows: [cancelledRequirement],
   });
@@ -559,15 +573,15 @@ test("cancels an owned OPEN requirement", async () => {
     "RELEASE",
   ]);
 
-  assert.equal(calls.connectionQueries.length, 2);
+  assert.equal(calls.connectionQueries.length, 3);
 
   assert.match(
-    calls.connectionQueries[1].sql,
+    calls.connectionQueries[2].sql,
     /SET status = 'CANCELLED'/
   );
 
   assert.deepEqual(
-    calls.connectionQueries[1].params,
+    calls.connectionQueries[2].params,
     [15]
   );
 });
@@ -634,4 +648,84 @@ test("prevents cancelling a non-OPEN requirement", async () => {
   assert.ok(calls.events.includes("ROLLBACK"));
   assert.ok(calls.events.includes("RELEASE"));
   assert.equal(calls.connectionQueries.length, 1);
+});
+
+
+test("prevents updating a requirement with an active pickup request", async () => {
+  const { dbPool, calls } = createMockDb({
+    connectionResults: [
+      [[existingRequirement], []],
+
+      // A linked, non-cancelled pickup request exists.
+      [[{ pickup_request_id: 19 }], []],
+    ],
+  });
+
+  await assert.rejects(
+    updateRequirement(
+      15,
+      {
+        userId: 10,
+        quantityRequired: 40,
+      },
+      { dbPool }
+    ),
+    (error) =>
+      error.statusCode === 409 &&
+      /active pickup requests/i.test(error.message)
+  );
+
+  assert.deepEqual(calls.events, [
+    "BEGIN",
+    "ROLLBACK",
+    "RELEASE",
+  ]);
+
+  assert.equal(calls.connectionQueries.length, 2);
+
+  assert.match(
+    calls.connectionQueries[1].sql,
+    /status\s*<>\s*'CANCELLED'/i
+  );
+
+  assert.match(
+    calls.connectionQueries[1].sql,
+    /FOR UPDATE/i
+  );
+});
+
+test("prevents cancelling a requirement with an active pickup request", async () => {
+  const { dbPool, calls } = createMockDb({
+    connectionResults: [
+      [[existingRequirement], []],
+
+      // A linked, non-cancelled pickup request exists.
+      [[{ pickup_request_id: 19 }], []],
+    ],
+  });
+
+  await assert.rejects(
+    cancelRequirement(15, 10, { dbPool }),
+    (error) =>
+      error.statusCode === 409 &&
+      /active pickup requests/i.test(error.message)
+  );
+
+  assert.deepEqual(calls.events, [
+    "BEGIN",
+    "ROLLBACK",
+    "RELEASE",
+  ]);
+
+  assert.equal(calls.connectionQueries.length, 2);
+
+  assert.match(
+    calls.connectionQueries[1].sql,
+    /status\s*<>\s*'CANCELLED'/i
+  );
+
+  assert.match(
+    calls.connectionQueries[1].sql,
+    /FOR UPDATE/i
+  );
 });

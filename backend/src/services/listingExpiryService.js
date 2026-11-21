@@ -15,13 +15,16 @@ export function assessExpirySafety({
     ["PICKED_UP", "DELIVERED"].includes(request.status)
   );
 
-  const deliveryInProgressOrComplete = assignments.some(
-    (assignment) =>
-      ["IN_TRANSIT", "DELIVERED"].includes(assignment.status) ||
-      assignment.pickup_started_at != null ||
-      assignment.picked_up_at != null ||
-      assignment.delivered_at != null
-  );
+        const deliveryInProgressOrComplete = assignments.some(
+        (assignment) =>
+          ["IN_TRANSIT", "DELIVERED"].includes(assignment.status) ||
+          (
+            assignment.status === "ASSIGNED" &&
+            assignment.pickup_started_at != null
+          ) ||
+          assignment.picked_up_at != null ||
+          assignment.delivered_at != null
+      );
 
   if (pickupInProgressOrComplete || deliveryInProgressOrComplete) {
     return {
@@ -104,12 +107,13 @@ export async function expireStaleListings({
 
       for (const request of requests) {
         const [rows] = await connection.execute(
-          `SELECT
-             assignment_id,
-             status,
-             pickup_started_at,
-             picked_up_at,
-             delivered_at
+         `SELECT
+            assignment_id,
+            volunteer_id,
+            status,
+            pickup_started_at,
+            picked_up_at,
+            delivered_at
            FROM delivery_assignments
            WHERE pickup_request_id = ?
            ORDER BY assignment_id
@@ -164,19 +168,97 @@ export async function expireStaleListings({
         continue;
       }
 
-      // Cancel only assignments that have not started.
-      for (const assignmentId of assignmentIds) {
-        await connection.execute(
-          `UPDATE delivery_assignments
-           SET status = 'CANCELLED'
-           WHERE assignment_id = ?
-             AND status = 'ASSIGNED'
-             AND pickup_started_at IS NULL
-             AND picked_up_at IS NULL
-             AND delivered_at IS NULL`,
-          [assignmentId]
+    // Cancel only assignments that have not started.
+    // Preserve resolution metadata for system-generated cancellation.
+        for (const assignmentId of assignmentIds) {
+          const [assignmentUpdate] = await connection.execute(
+            `UPDATE delivery_assignments
+            SET status = 'CANCELLED',
+                resolved_at = NOW(),
+                resolution_reason = 'LISTING_EXPIRED',
+                resolved_by_user_id = NULL
+            WHERE assignment_id = ?
+              AND status = 'ASSIGNED'
+              AND pickup_started_at IS NULL
+              AND picked_up_at IS NULL
+              AND delivered_at IS NULL`,
+            [assignmentId]
+          );
+
+          if (assignmentUpdate.affectedRows !== 1) {
+            throw new Error(
+              `Could not cancel delivery assignment ${assignmentId}.`
+            );
+          }
+        }
+
+      // Recalculate availability for volunteers whose assignments
+// were automatically cancelled.
+const affectedVolunteerIds = [
+  ...new Set(
+    assignments
+      .filter((assignment) =>
+        assignmentIds.includes(assignment.assignment_id)
+      )
+      .map((assignment) => Number(assignment.volunteer_id))
+  ),
+].sort((a, b) => a - b);
+
+for (const volunteerId of affectedVolunteerIds) {
+  // Lock volunteer after listing, pickup requests and assignments.
+  const [volunteers] = await connection.execute(
+    `SELECT volunteer_id, availability_status
+     FROM volunteers
+     WHERE volunteer_id = ?
+     LIMIT 1
+     FOR UPDATE`,
+    [volunteerId]
+  );
+
+  if (volunteers.length === 0) {
+    throw new Error(
+      `Volunteer ${volunteerId} not found during expiry processing.`
+    );
+  }
+
+  const volunteer = volunteers[0];
+
+  // Check whether the volunteer has another active assignment.
+  // This is deliberately a non-locking read after locking the
+  // volunteer row.
+  const [otherActiveAssignments] = await connection.execute(
+    `SELECT assignment_id
+     FROM delivery_assignments
+     WHERE volunteer_id = ?
+       AND status IN ('ASSIGNED', 'IN_TRANSIT')
+     ORDER BY assignment_id
+     LIMIT 1`,
+    [volunteerId]
+  );
+
+  // Preserve OFFLINE status when there are no other assignments.
+      const newAvailabilityStatus =
+        otherActiveAssignments.length > 0
+          ? "BUSY"
+          : volunteer.availability_status === "BUSY"
+            ? "AVAILABLE"
+            : volunteer.availability_status;
+
+      if (volunteer.availability_status !== newAvailabilityStatus) {
+        const [availabilityUpdate] = await connection.execute(
+          `UPDATE volunteers
+          SET availability_status = ?
+          WHERE volunteer_id = ?`,
+          [newAvailabilityStatus, volunteerId]
         );
+
+        if (availabilityUpdate.affectedRows !== 1) {
+          throw new Error(
+            `Could not update availability for volunteer ${volunteerId}.`
+          );
+        }
       }
+    }
 
       // Cancel pending/unstarted pickup requests.
       for (const requestId of pickupRequestIds) {

@@ -13,6 +13,7 @@ import matchingRoutes from "./routes/matchingRoutes.js";
 import volunteerRoutes from "./routes/volunteerRoutes.js";
 import deliveryRoutes from "./routes/deliveryRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import transactionRoutes from "./routes/transactionRoutes.js";
 const app = express();
 
 // Middleware
@@ -31,6 +32,8 @@ app.use("/api/matching", matchingRoutes);
 app.use("/api/volunteers", volunteerRoutes);
 app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/transactions", transactionRoutes);
+
 
 // Centralized error handler
 app.use((err, req, res, next) => {

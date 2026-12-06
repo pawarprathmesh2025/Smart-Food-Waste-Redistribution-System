@@ -15,7 +15,5 @@ app.get("/", (req, res) => {
 
 // Routes
 app.use("/api", healthRoutes);
-
 app.use("/api/predictions", predictionRoutes);
-
 export default app;

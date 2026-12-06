@@ -1,0 +1,256 @@
+
+/* =====================================
+   MY DONATIONS PAGE
+===================================== */
+
+.dp-page {
+  width: 100%;
+  color: #39343b;
+  font-family: "Montserrat", sans-serif;
+  animation: donationsEnter 0.5s ease both;
+}
+
+@keyframes donationsEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PAGE HEADING */
+
+.dp-page-title {
+  margin: 0 0 8px;
+  color: #39343b;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.dp-page-subtitle {
+  margin: 0 0 25px;
+  color: #817983;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =====================================
+   MAIN DONATIONS CARD
+===================================== */
+
+.dp-page > .dp-card {
+  width: 100%;
+  padding: 27px;
+  background: #fffaf6;
+  border: 1px solid #ead8c9;
+  border-radius: 17px;
+  box-shadow: 0 8px 25px rgba(75, 57, 70, 0.05);
+  transition: all 0.3s ease;
+}
+
+.dp-page > .dp-card:hover {
+  border-color: #e9a052;
+  box-shadow: 0 12px 30px rgba(75, 57, 70, 0.08);
+}
+
+/* =====================================
+   SEARCH AND FILTER TOOLBAR
+===================================== */
+
+.dp-donation-toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 27px;
+}
+
+/* SEARCH BAR */
+
+.dp-donation-toolbar input {
+  width: min(550px, 75%);
+  height: 57px;
+  padding: 0 23px;
+  border: 1px solid #e9a052;
+  border-radius: 35px;
+  outline: none;
+  background: #fffaf6;
+  color: #39343b;
+  font-family: "Montserrat", sans-serif;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.dp-donation-toolbar input::placeholder {
+  color: #817983;
+  opacity: 1;
+}
+
+.dp-donation-toolbar input:hover {
+  border-color: #d97819;
+}
+
+.dp-donation-toolbar input:focus {
+  border-color: #d97819;
+  box-shadow: 0 0 0 4px rgba(217, 120, 25, 0.10);
+}
+
+/* TYPE DROPDOWN */
+
+.dp-donation-toolbar select {
+  width: 220px;
+  min-width: 180px;
+  height: 57px;
+  padding: 0 20px;
+  border: 1px solid #e9a052;
+  border-radius: 35px;
+  outline: none;
+  background-color: #fffaf6;
+  color: #39343b;
+  font-family: "Montserrat", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dp-donation-toolbar select:hover {
+  border-color: #d97819;
+  background-color: #fff7ef;
+}
+
+.dp-donation-toolbar select:focus {
+  border-color: #d97819;
+  box-shadow: 0 0 0 4px rgba(217, 120, 25, 0.10);
+}
+
+.dp-donation-toolbar select option {
+  background: #fffaf6;
+  color: #39343b;
+}
+
+/* =====================================
+   DONATIONS TABLE
+===================================== */
+
+.dp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #ead8c9;
+  border-radius: 13px;
+}
+
+.dp-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+  background: #fffaf6;
+}
+
+/* TABLE HEADER */
+
+.dp-table thead th {
+  padding: 17px 19px;
+  background: #f8e7d7;
+  color: #71645c;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* TABLE BODY */
+
+.dp-table tbody td {
+  padding: 18px 19px;
+  border-bottom: 1px solid #f0e3d8;
+  color: #514a4d;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dp-table tbody tr {
+  transition: background 0.25s ease;
+}
+
+.dp-table tbody tr:hover {
+  background: #fdf0e5;
+}
+
+.dp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* STATUS */
+
+.dp-table .dp-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #f8e7d7;
+  color: #a65b19;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* EMPTY MESSAGE */
+
+.dp-empty {
+  padding: 35px !important;
+  color: #817983 !important;
+  text-align: center;
+  font-size: 14px !important;
+}
+
+/* =====================================
+   HOVER EFFECT
+===================================== */
+
+.dp-table tbody tr:hover td {
+  color: #39343b;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 750px) {
+  .dp-page > .dp-card {
+    padding: 20px;
+  }
+
+  .dp-donation-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .dp-donation-toolbar input,
+  .dp-donation-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .dp-page-title {
+    font-size: 23px;
+  }
+
+  .dp-page > .dp-card {
+    padding: 14px;
+  }
+
+  .dp-donation-toolbar input,
+  .dp-donation-toolbar select {
+    height: 50px;
+    font-size: 12px;
+  }
+}

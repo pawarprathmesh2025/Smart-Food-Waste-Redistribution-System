@@ -1,0 +1,21 @@
+.ad-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #fff0e4;
+}
+
+.ad-sidebar {
+  width: 280px;
+  min-width: 280px;
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.ad-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-content {
+  padding: 25px 35px;
+}

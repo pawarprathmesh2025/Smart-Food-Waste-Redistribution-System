@@ -1,0 +1,30 @@
+
+.pk-page { font-family:"Montserrat",sans-serif;color:#39343b;animation:pkEnter .4s ease both; }
+@keyframes pkEnter { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
+.pk-heading { display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px; }
+.pk-heading span { color:#b77b43;font-size:10px;font-weight:800;letter-spacing:1.4px; }
+.pk-heading h1 { font-size:27px;margin:7px 0; }
+.pk-heading p { font-size:12px;color:#817983; }
+.pk-heading strong { padding:11px 14px;border-radius:9px;background:#eee8f4;color:#716585;font-size:11px; }
+.pk-filters { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px; }
+.pk-filters button { padding:9px 14px;border:1px solid #e7ded6;border-radius:20px;background:white;color:#716a74;font-size:10px;cursor:pointer;transition:.2s; }
+.pk-filters button:hover,.pk-filters button.active { background:#eee8f4;color:#716585;border-color:#a99ac8; }
+.pk-list { display:grid;gap:14px; }
+.pk-card { padding:19px;background:white;border:1px solid #e7ded6;border-radius:13px;transition:.3s; }
+.pk-card:hover { transform:translateY(-4px);box-shadow:0 10px 23px rgba(75,57,70,.08); }
+.pk-card-top { display:flex;justify-content:space-between;gap:15px;align-items:flex-start; }
+.pk-id { font-size:9px;color:#b77b43;font-weight:800; }
+.pk-card h3 { font-size:14px;margin:7px 0 5px; }
+.pk-card p { font-size:10px;color:#817983;margin:0; }
+.pk-status { padding:7px 10px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap; }
+.pk-status.pending { background:#fff0df;color:#bd741f; }
+.pk-status.picked-up { background:#eee8f4;color:#716585; }
+.pk-status.in-transit { background:#f0e3d8;color:#98643e; }
+.pk-status.delivered { background:#f4eee9;color:#8b684d; }
+.pk-details { display:flex;flex-wrap:wrap;gap:22px;margin:18px 0;color:#716a74;font-size:10px; }
+.pk-progress-heading { display:flex;justify-content:space-between;font-size:10px;color:#716a74;margin-bottom:8px; }
+.pk-progress-heading strong { color:#b77b43; }
+.pk-progress { height:7px;border-radius:20px;background:#f0e9e3;overflow:hidden; }
+.pk-progress span { display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a99ac8,#d87520);transition:width .4s ease; }
+.pk-empty { padding:30px;background:white;border-radius:12px;text-align:center;color:#817983; }
+@media(max-width:550px) { .pk-heading { align-items:flex-start;flex-direction:column; }.pk-card-top { flex-direction:column; }.pk-details { gap:12px; } }

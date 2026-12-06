@@ -1,0 +1,25 @@
+
+.rp-page { font-family:"Montserrat",sans-serif;color:#39343b;animation:rpEnter .4s ease both; }
+@keyframes rpEnter { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
+.rp-heading { margin-bottom:22px; }
+.rp-heading span { color:#b77b43;font-size:10px;font-weight:800;letter-spacing:1.4px; }
+.rp-heading h1 { font-size:27px;margin:7px 0; }
+.rp-heading p { color:#817983;font-size:12px; }
+.rp-profile-card { display:flex;align-items:center;gap:17px;padding:20px;background:linear-gradient(110deg,#f7f1eb,#eee8f4);border-radius:14px;margin-bottom:20px; }
+.rp-profile-avatar { width:65px;height:65px;display:grid;place-items:center;background:white;border-radius:18px;color:#83789d;font-size:27px;font-weight:800; }
+.rp-profile-card h2 { font-size:17px;margin:0 0 6px; }
+.rp-profile-card p { font-size:11px;color:#716a74;margin:0 0 7px; }
+.rp-profile-card span { font-size:9px;color:#83789d;font-weight:800; }
+.rp-form { padding:24px;background:white;border:1px solid #e7ded6;border-radius:14px; }
+.rp-form h2 { font-size:17px;margin:0 0 20px; }
+.rp-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px; }
+.rp-grid label { display:grid;gap:8px;color:#625b65;font-size:11px;font-weight:700; }
+.rp-grid input,.rp-grid textarea { width:100%;padding:12px;border:1px solid #e7ded6;border-radius:8px;background:#fcfaf7;font:inherit;font-size:11px;outline:none;transition:.2s; }
+.rp-grid input:focus,.rp-grid textarea:focus { border-color:#a99ac8;box-shadow:0 0 0 3px rgba(169,154,200,.14); }
+.rp-grid textarea { resize:vertical; }
+.rp-full { grid-column:1/-1; }
+.rp-footer { display:flex;justify-content:flex-end;margin-top:20px; }
+.rp-footer button { border:0;border-radius:8px;padding:12px 18px;background:#d87520;color:white;font-size:11px;font-weight:800;cursor:pointer;transition:.2s; }
+.rp-footer button:hover { background:#b85e18;transform:translateY(-3px); }
+.rp-success { padding:12px;margin-bottom:15px;border-radius:8px;background:#f0e3d8;color:#79583f;font-size:11px; }
+@media(max-width:600px) { .rp-grid { grid-template-columns:1fr; }.rp-full { grid-column:auto; }.rp-form { padding:17px; }.rp-profile-card { align-items:flex-start; } }

@@ -1,18 +1,12 @@
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/common/Navbar";
-import Footer from "../components/common/Footer";
 
+// The homepage now has its own Replate navbar and footer,
+// so the old shared Navbar and Footer are switched off here.
 function PublicLayout() {
   return (
-    <>
-      <Navbar />
-
-      <main>
-        <Outlet />
-      </main>
-
-      <Footer />
-    </>
+    <main>
+      <Outlet />
+    </main>
   );
 }
 

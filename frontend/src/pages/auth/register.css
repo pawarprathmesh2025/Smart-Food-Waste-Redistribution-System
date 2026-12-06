@@ -1,0 +1,730 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+/* =================================
+   SHAREPLATE COLOR THEME
+================================= */
+
+:root {
+  --orange: #e87913;
+  --orange-dark: #c96808;
+  --orange-light: #f9a044;
+  --peach: #f8e4d2;
+  --cream: #fff7ef;
+  --light-cream: #fffaf6;
+  --dark: #35302e;
+  --muted: #82766e;
+  --border: #eedbc9;
+  --white: #ffffff;
+  --shadow: 0 12px 35px rgba(137, 81, 34, 0.09);
+}
+
+/* =================================
+   GLOBAL STYLING
+================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--dark);
+}
+
+.sp-register-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 30px;
+  background: linear-gradient(135deg, #fff8f1, #f8e5d4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Poppins', sans-serif;
+  color: var(--dark);
+}
+
+/* =================================
+   MAIN REGISTER CONTAINER
+================================= */
+
+.sp-register-card {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 760px;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+/* =================================
+   LEFT FOOD SECTION
+================================= */
+
+.sp-register-food {
+  position: relative;
+  min-height: 760px;
+  overflow: hidden;
+  background: #fff7ef;
+  display: block;
+  isolation: isolate;
+}
+
+/* PEACH CENTER PANEL */
+
+.sp-register-food::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 34%;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #ffdbbd,
+    #ffebd9
+  );
+  z-index: -2;
+}
+
+/* GEOMETRIC BACKGROUND LINES */
+
+.sp-register-food::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 48%,
+      rgba(232, 121, 19, 0.15) 48.3%,
+      transparent 49%
+    ),
+    linear-gradient(
+      55deg,
+      transparent 40%,
+      rgba(232, 121, 19, 0.13) 40.3%,
+      transparent 40.8%
+    ),
+    linear-gradient(
+      165deg,
+      transparent 30%,
+      rgba(232, 121, 19, 0.12) 30.3%,
+      transparent 30.8%
+    ),
+    linear-gradient(
+      100deg,
+      transparent 70%,
+      rgba(232, 121, 19, 0.12) 70.3%,
+      transparent 70.8%
+    );
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =================================
+   BRAND LOGO
+================================= */
+
+.sp-register-brand {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dark);
+  text-decoration: none;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.sp-register-brand > span:last-child > span {
+  color: var(--orange);
+}
+
+.sp-register-brand-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--orange);
+  font-size: 35px;
+}
+
+/* =================================
+   FOOD IMAGES
+================================= */
+
+.sp-register-image {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--white);
+  border: 3px solid #ed841f;
+  box-shadow:
+    0 12px 25px rgba(151, 83, 30, 0.18),
+    0 4px 10px rgba(151, 83, 30, 0.08);
+  transition: transform 0.3s ease;
+}
+
+.sp-register-image:hover {
+  transform: scale(1.04);
+}
+
+.sp-register-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* DUMPLINGS */
+
+.reg-food-one {
+  width: 245px;
+  height: 245px;
+  top: 28%;
+  left: 7%;
+}
+
+/* DESSERT */
+
+.reg-food-two {
+  width: 185px;
+  height: 185px;
+  top: 14%;
+  right: 7%;
+}
+
+/* SMOOTHIE */
+
+.reg-food-three {
+  width: 195px;
+  height: 195px;
+  bottom: 20%;
+  right: 13%;
+}
+
+/* =================================
+   LEFT BOTTOM MESSAGE
+================================= */
+
+.sp-register-message {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  right: 30px;
+  z-index: 3;
+  padding: 18px 20px;
+  background: rgba(255, 250, 246, 0.88);
+  border: 1px solid rgba(238, 219, 201, 0.8);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.sp-register-message h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--orange-dark);
+  margin-bottom: 7px;
+}
+
+.sp-register-message p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* =================================
+   RIGHT REGISTER SECTION
+================================= */
+
+.sp-register-form-section {
+  position: relative;
+  background: #fffdfb;
+  padding: 65px 60px 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* BACK TO HOME */
+
+.sp-register-back {
+  position: absolute;
+  top: 32px;
+  left: 45px;
+  color: var(--orange-dark);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.sp-register-back:hover {
+  color: var(--orange);
+  transform: translateX(-3px);
+}
+
+/* =================================
+   REGISTER CONTENT
+================================= */
+
+.sp-register-content {
+  width: 100%;
+  max-width: 455px;
+}
+
+.sp-register-content h1 {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--orange-dark);
+  margin-bottom: 6px;
+}
+
+.sp-register-content h2 {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 6px;
+}
+
+.sp-register-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+/* =================================
+   ROLE SELECTOR
+================================= */
+
+.sp-register-roles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  padding: 6px;
+  background: #fff3e8;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 19px;
+}
+
+.sp-register-role {
+  padding: 10px 3px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.sp-register-role:hover {
+  background: #fbe4d0;
+  color: var(--orange-dark);
+}
+
+.sp-register-role.active {
+  background: linear-gradient(
+    110deg,
+    #d66a08,
+    #fa9b3b
+  );
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(219, 113, 18, 0.2);
+}
+
+/* =================================
+   REGISTRATION FORM
+================================= */
+
+.sp-register-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* INPUT GROUP */
+
+.sp-register-input {
+  position: relative;
+  width: 100%;
+  height: 47px;
+  display: flex;
+  align-items: center;
+}
+
+.sp-register-input > span {
+  position: absolute;
+  left: 15px;
+  z-index: 1;
+  color: var(--orange-dark);
+  font-size: 16px;
+}
+
+/* INPUT FIELDS */
+
+.sp-register-input input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fffaf6;
+  padding: 0 15px 0 45px;
+  outline: none;
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.25s;
+}
+
+.sp-register-input input::placeholder {
+  color: #aa9c91;
+}
+
+.sp-register-input input:focus {
+  border-color: var(--orange);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(232, 121, 19, 0.09);
+}
+
+/* PASSWORD INPUT SPACE */
+
+.sp-register-input:has(.sp-register-toggle) input {
+  padding-right: 65px;
+}
+
+/* PASSWORD SHOW / HIDE */
+
+.sp-register-toggle {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--orange-dark);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-register-toggle:hover {
+  color: var(--orange-light);
+}
+
+/* =================================
+   TERMS AND CONDITIONS
+================================= */
+
+.sp-register-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.sp-register-terms input {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+
+.sp-register-terms span {
+  flex: 1;
+}
+
+.sp-register-terms a {
+  color: var(--orange-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* =================================
+   CREATE ACCOUNT BUTTON
+================================= */
+
+.sp-register-submit {
+  width: 100%;
+  height: 49px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(
+    110deg,
+    #d66a08,
+    #fa9b3b
+  );
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 7px 18px rgba(219, 113, 18, 0.2);
+  transition: 0.3s;
+}
+
+.sp-register-submit span {
+  margin-left: 8px;
+  font-size: 16px;
+}
+
+.sp-register-submit:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(
+    110deg,
+    #bd5900,
+    #ec851f
+  );
+  box-shadow: 0 9px 22px rgba(219, 113, 18, 0.25);
+}
+
+.sp-register-submit:active {
+  transform: scale(0.98);
+}
+
+/* =================================
+   LOGIN LINK
+================================= */
+
+.sp-register-login-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sp-register-login-link > span {
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.sp-register-login-link p {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sp-register-login-link a {
+  color: var(--orange-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sp-register-login-link a:hover {
+  text-decoration: underline;
+}
+
+/* =================================
+   TABLET RESPONSIVE
+================================= */
+
+@media (max-width: 950px) {
+
+  .sp-register-page {
+    padding: 20px;
+  }
+
+  .sp-register-card {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+
+  .sp-register-food {
+    min-height: 760px;
+  }
+
+  .sp-register-form-section {
+    padding: 65px 30px 35px;
+  }
+
+  .sp-register-brand {
+    left: 20px;
+    font-size: 24px;
+  }
+
+  .reg-food-one {
+    width: 190px;
+    height: 190px;
+    left: 5%;
+  }
+
+  .reg-food-two {
+    width: 155px;
+    height: 155px;
+    right: 5%;
+  }
+
+  .reg-food-three {
+    width: 160px;
+    height: 160px;
+    right: 8%;
+  }
+
+  .sp-register-content h1 {
+    font-size: 29px;
+  }
+
+  .sp-register-content h2 {
+    font-size: 21px;
+  }
+
+  .sp-register-message {
+    left: 15px;
+    right: 15px;
+  }
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 650px) {
+
+  .sp-register-page {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .sp-register-card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    border-radius: 20px;
+  }
+
+  .sp-register-food {
+    min-height: 360px;
+  }
+
+  .sp-register-food::before {
+    left: 35%;
+    width: 40%;
+  }
+
+  .sp-register-brand {
+    top: 15px;
+    left: 18px;
+    font-size: 21px;
+  }
+
+  .sp-register-brand-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 27px;
+  }
+
+  .reg-food-one {
+    width: 125px;
+    height: 125px;
+    top: 29%;
+    left: 7%;
+  }
+
+  .reg-food-two {
+    width: 110px;
+    height: 110px;
+    top: 25%;
+    right: 8%;
+  }
+
+  .reg-food-three {
+    width: 110px;
+    height: 110px;
+    bottom: 19%;
+    right: 30%;
+  }
+
+  .sp-register-message {
+    bottom: 12px;
+    left: 15px;
+    right: 15px;
+    padding: 10px 13px;
+  }
+
+  .sp-register-message h3 {
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  .sp-register-message p {
+    font-size: 9px;
+  }
+
+  .sp-register-form-section {
+    padding: 65px 22px 30px;
+  }
+
+  .sp-register-back {
+    top: 22px;
+    left: 23px;
+  }
+
+  .sp-register-content h1 {
+    font-size: 28px;
+  }
+
+  .sp-register-content h2 {
+    font-size: 20px;
+  }
+
+  .sp-register-subtitle {
+    font-size: 11px;
+  }
+
+  .sp-register-role {
+    font-size: 10px;
+  }
+}
+
+/* =================================
+   SMALL MOBILE
+================================= */
+
+@media (max-width: 380px) {
+
+  .sp-register-roles {
+    gap: 3px;
+  }
+
+  .sp-register-role {
+    font-size: 9px;
+    padding: 10px 2px;
+  }
+
+  .sp-register-login-link {
+    gap: 7px;
+  }
+
+  .sp-register-login-link p {
+    font-size: 10px;
+  }
+
+  .sp-register-content h1 {
+    font-size: 25px;
+  }
+}

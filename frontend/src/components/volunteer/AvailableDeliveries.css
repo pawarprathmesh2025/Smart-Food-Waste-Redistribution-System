@@ -1,0 +1,283 @@
+
+/* Available Deliveries Page */
+
+.vp-page {
+  width: 100%;
+  color: #39343b;
+  font-family: "Montserrat", sans-serif;
+  animation: vpPageEnter 0.5s ease both;
+}
+
+.vp-page * {
+  box-sizing: border-box;
+}
+
+@keyframes vpPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Page Heading */
+
+.vp-page-title {
+  margin: 0 0 8px;
+  color: #39343b;
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+
+.vp-page-subtitle {
+  margin: 0 0 28px;
+  color: #817983;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Success Message */
+
+.vp-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  margin-bottom: 25px;
+  background: #f0e3d8;
+  border: 1px solid #dcc3b1;
+  border-left: 4px solid #e98220;
+  border-radius: 12px;
+  color: #716585;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  animation: vpPageEnter 0.35s ease both;
+}
+
+/* Delivery Grid */
+
+.vp-delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+}
+
+/* Delivery Cards */
+
+.vp-delivery-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e7ded6;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(75, 57, 70, 0.045);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.vp-delivery-card:hover {
+  transform: translateY(-6px);
+  border-color: #e9b98e;
+  box-shadow: 0 15px 35px rgba(75, 57, 70, 0.10);
+}
+
+/* Card Heading */
+
+.vp-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.vp-card-heading h3 {
+  margin: 0;
+  color: #39343b;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+/* Available Status */
+
+.vp-status {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  background: #fdf0e5;
+  border: 1px solid #f3d7bd;
+  border-radius: 30px;
+  color: #c66a14;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Delivery Details */
+
+.vp-delivery-card > p {
+  margin: 0 0 13px;
+  color: #817983;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.vp-delivery-card > p strong {
+  color: #39343b;
+  font-weight: 700;
+}
+
+/* Quantity and Pickup Details */
+
+.vp-delivery-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 7px;
+  margin-bottom: 22px;
+}
+
+.vp-delivery-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 12px;
+  background: #fcf7f2;
+  border: 1px solid #eee3da;
+  border-radius: 9px;
+  color: #716585;
+  font-size: 11px;
+  font-weight: 650;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.vp-delivery-card:hover .vp-delivery-meta span {
+  background: #fdf0e5;
+  border-color: #f0d4bb;
+}
+
+/* Accept Delivery Button */
+
+.vp-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 12px 18px;
+  background: #e98220;
+  border: 1px solid #e98220;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.vp-button:hover {
+  background: #d97819;
+  border-color: #d97819;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(217, 120, 25, 0.22);
+}
+
+.vp-button:active {
+  transform: translateY(0);
+}
+
+.vp-button:focus-visible {
+  outline: 3px solid rgba(233, 130, 32, 0.25);
+  outline-offset: 3px;
+}
+
+/* Empty State */
+
+.vp-card {
+  width: 100%;
+  margin-top: 22px;
+  padding: 35px 25px;
+  background: #ffffff;
+  border: 1px solid #e7ded6;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(75, 57, 70, 0.045);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.vp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 13px 28px rgba(75, 57, 70, 0.09);
+}
+
+.vp-card h3 {
+  margin: 0 0 9px;
+  color: #39343b;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.vp-card p {
+  margin: 0;
+  color: #817983;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1000px) {
+  .vp-delivery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .vp-delivery-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .vp-page-title {
+    font-size: 24px;
+  }
+
+  .vp-delivery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vp-delivery-card {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 420px) {
+  .vp-card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vp-delivery-meta {
+    flex-direction: column;
+  }
+
+  .vp-delivery-meta span {
+    width: 100%;
+  }
+}

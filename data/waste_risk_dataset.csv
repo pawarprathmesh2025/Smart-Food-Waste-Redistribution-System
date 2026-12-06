@@ -1,0 +1,63 @@
+food_type,quantity_kg,shelf_life_hours,demand_kg,waste_risk
+Rice,50,24,45,Low
+Rice,60,12,20,High
+Rice,40,18,30,Medium
+Rice,70,8,25,High
+Rice,35,48,32,Low
+Rice,45,20,30,Medium
+Rice,80,10,30,High
+Rice,25,36,24,Low
+Wheat,30,48,25,Low
+Wheat,50,12,15,High
+Wheat,40,24,25,Medium
+Wheat,60,10,20,High
+Wheat,25,72,22,Low
+Wheat,45,30,35,Low
+Wheat,55,18,30,Medium
+Wheat,70,8,20,High
+Vegetables,20,12,18,Low
+Vegetables,50,6,10,High
+Vegetables,30,10,18,Medium
+Vegetables,40,5,8,High
+Vegetables,25,48,23,Low
+Vegetables,35,18,25,Medium
+Vegetables,60,8,15,High
+Vegetables,15,36,14,Low
+Bread,15,24,12,Low
+Bread,40,5,10,High
+Bread,25,10,15,Medium
+Bread,30,4,8,High
+Bread,20,48,18,Low
+Bread,35,12,22,Medium
+Bread,50,6,12,High
+Bread,12,30,11,Low
+Fruits,25,48,22,Low
+Fruits,60,8,15,High
+Fruits,40,18,25,Medium
+Fruits,50,6,10,High
+Fruits,30,72,28,Low
+Fruits,45,24,30,Medium
+Fruits,70,10,20,High
+Fruits,18,36,17,Low
+Milk,20,24,18,Low
+Milk,50,4,10,High
+Milk,30,8,18,Medium
+Milk,40,3,8,High
+Milk,25,36,23,Low
+Milk,35,12,25,Medium
+Milk,60,5,15,High
+Milk,15,20,14,Low
+Cooked Meals,20,12,18,Low
+Cooked Meals,60,3,10,High
+Cooked Meals,35,6,20,Medium
+Cooked Meals,45,2,8,High
+Cooked Meals,25,18,23,Low
+Cooked Meals,40,8,30,Medium
+Cooked Meals,70,4,15,High
+Cooked Meals,15,16,14,Low
+Bakery,18,36,16,Low
+Bakery,45,5,10,High
+Bakery,30,12,20,Medium
+Bakery,55,4,12,High
+Bakery,22,48,20,Low
+Bakery,38,18,28,Medium

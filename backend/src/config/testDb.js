@@ -1,23 +1,15 @@
-
 import pool from "./db.js";
 
-async function testDatabase() {
-  try {
-    const [rows] = await pool.query("SELECT DATABASE() AS db");
+try {
+  const connection = await pool.getConnection();
 
-    console.log("MySQL connected successfully!");
-    console.log("Connected database:", rows[0].db);
+  console.log("✅ MySQL database connected successfully");
 
-    const [tables] = await pool.query("SHOW TABLES");
+  connection.release();
+  await pool.end();
+} catch (error) {
+  console.error("❌ MySQL database connection failed");
+  console.error(error.message);
 
-    console.log("Available tables:");
-    console.table(tables);
-
-  } catch (error) {
-    console.error("MySQL connection failed:", error.message);
-  } finally {
-    await pool.end();
-  }
+  process.exit(1);
 }
-
-testDatabase();

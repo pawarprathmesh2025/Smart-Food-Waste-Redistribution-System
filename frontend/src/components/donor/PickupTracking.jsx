@@ -1,45 +1,29 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import DonorPageShell from "./DonorPageShell";
-import { getDonorPickupRequests } from "../../services/donorService";
-import { formatDateTime, formatQuantity } from "../../utils/helpers";
 import "./PickupTracking.css";
 
-const STATUS_TEXT = {
-  PENDING: { label: "Pending", progress: 25 },
-  ACCEPTED: { label: "In Progress", progress: 45 },
-  ASSIGNED: { label: "In Progress", progress: 65 },
-  PICKED_UP: { label: "In Progress", progress: 80 },
-  IN_TRANSIT: { label: "In Progress", progress: 85 },
-  DELIVERED: { label: "Completed", progress: 100 },
-  COMPLETED: { label: "Completed", progress: 100 },
-};
+// Sample data for the UI prototype. No API calls.
+const STAGES = [
+  { label: "Pending", progress: 25 },
+  { label: "In Progress", progress: 45 },
+  { label: "In Progress", progress: 65 },
+  { label: "In Progress", progress: 80 },
+  { label: "Completed", progress: 100 },
+];
+
+const SAMPLE_PICKUPS = [
+  { id: "PR001", food: "Veg biryani", quantity: "20 plates", recipient: "Sample Organization A", time: "08 Dec 2026, 12:30 PM", stage: 0 },
+  { id: "PR002", food: "Chapati and sabzi", quantity: "15 plates", recipient: "Sample Organization B", time: "08 Dec 2026, 1:00 PM", stage: 2 },
+  { id: "PR003", food: "Dal rice", quantity: "25 plates", recipient: "Sample Organization A", time: "07 Dec 2026, 7:00 PM", stage: 4 },
+];
 
 export default function PickupTracking() {
-  const [requests, setRequests] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState("");
+  const [pickups, setPickups] = useState(SAMPLE_PICKUPS);
 
-  useEffect(() => {
-    getDonorPickupRequests()
-      .then(setRequests)
-      .catch((err) => setError(err.message || "Could not load pickups."))
-      .finally(() => setLoaded(true));
-  }, []);
-
-  const pickups = requests.map((r) => {
-    const info = STATUS_TEXT[r.status] || { label: r.status, progress: 0 };
-    return {
-      id: `PR${String(r.id).padStart(3, "0")}`,
-      food: r.food,
-      quantity: formatQuantity(r.quantity, r.unit),
-      recipient: r.recipient,
-      volunteer: "Not assigned yet",
-      time: formatDateTime(r.scheduledPickupAt),
-      status: info.label,
-      progress: info.progress,
-    };
-  });
+  const advance = (id) =>
+    setPickups((list) =>
+      list.map((p) => (p.id === id ? { ...p, stage: Math.min(p.stage + 1, STAGES.length - 1) } : p))
+    );
 
   return (
     <DonorPageShell active="/donor/tracking">
@@ -49,77 +33,76 @@ export default function PickupTracking() {
         <div className="dp-tracking-heading">
           <h1 className="dp-page-title">Pickup Tracking</h1>
           <p className="dp-page-subtitle">
-            Monitor the collection and redistribution progress of your donations.
+            Monitor the collection and redistribution progress of your donations. Showing sample data.
           </p>
         </div>
 
         {/* PICKUP CARDS */}
         <div className="dp-tracking-list">
-          {error && <p role="alert" style={{ color: "#c62828" }}>{error}</p>}
-          {loaded && !error && pickups.length === 0 && <p>No pickup requests for your listings yet.</p>}
+          {pickups.map((item) => {
+            const { label, progress } = STAGES[item.stage];
+            return (
+              <div className="dp-card dp-tracking-card" key={item.id}>
 
-          {pickups.map((item) => (
-            <div className="dp-card dp-tracking-card" key={item.id}>
+                {/* CARD TOP */}
+                <div className="dp-tracking-top">
+                  <div>
+                    <span className="dp-tracking-id">{item.id}</span>
+                    <h2>{item.food}</h2>
+                    <p>{item.quantity}</p>
+                  </div>
 
-              {/* CARD TOP */}
-              <div className="dp-tracking-top">
-                <div>
-                  <span className="dp-tracking-id">{item.id}</span>
-                  <h2>{item.food}</h2>
-                  <p>{item.quantity}</p>
+                  <span className={`dp-status dp-status-${label.toLowerCase().replace(" ", "-")}`}>
+                    {label}
+                  </span>
                 </div>
 
-                <span className={`dp-status dp-status-${item.status.toLowerCase().replace(" ", "-")}`}>
-                  {item.status}
-                </span>
+                {/* PICKUP DETAILS */}
+                <div className="dp-tracking-details">
+                  <div>
+                    <small>Recipient</small>
+                    <strong>{item.recipient}</strong>
+                  </div>
+                  <div>
+                    <small>Assigned Volunteer</small>
+                    <strong>{item.stage >= 2 ? "Sample Volunteer" : "Not assigned yet"}</strong>
+                  </div>
+                  <div>
+                    <small>Pickup Time</small>
+                    <strong>{item.time}</strong>
+                  </div>
+                </div>
+
+                {/* PROGRESS */}
+                <div className="dp-progress-section">
+                  <div className="dp-progress-heading">
+                    <span>Pickup Progress</span>
+                    <strong>{progress}%</strong>
+                  </div>
+
+                  <div className="dp-progress-bar">
+                    <div className="dp-progress-fill" style={{ width: `${progress}%` }} />
+                  </div>
+
+                  <div className="dp-progress-labels">
+                    <span>Donation Received</span>
+                    <span>Pickup</span>
+                    <span>Delivered</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => advance(item.id)}
+                  disabled={item.stage === STAGES.length - 1}
+                  style={{ marginTop: 16, padding: "8px 16px", cursor: "pointer" }}
+                >
+                  Simulate next step
+                </button>
+
               </div>
-
-              {/* PICKUP DETAILS */}
-              <div className="dp-tracking-details">
-
-                <div>
-                  <small>Recipient</small>
-                  <strong>{item.recipient}</strong>
-                </div>
-
-                <div>
-                  <small>Assigned Volunteer</small>
-                  <strong>{item.volunteer}</strong>
-                </div>
-
-                <div>
-                  <small>Pickup Time</small>
-                  <strong>{item.time}</strong>
-                </div>
-
-              </div>
-
-              {/* PROGRESS */}
-              <div className="dp-progress-section">
-
-                <div className="dp-progress-heading">
-                  <span>Pickup Progress</span>
-                  <strong>{item.progress}%</strong>
-                </div>
-
-                <div className="dp-progress-bar">
-                  <div
-                    className="dp-progress-fill"
-                    style={{ width: `${item.progress}%` }}
-                  />
-                </div>
-
-                <div className="dp-progress-labels">
-                  <span>Donation Received</span>
-                  <span>Pickup</span>
-                  <span>Delivered</span>
-                </div>
-
-              </div>
-
-            </div>
-          ))}
-
+            );
+          })}
         </div>
       </div>
     </DonorPageShell>

@@ -1,114 +1,60 @@
-
 import RecipientPageShell from "./RecipientPageShell";
 
-const pickups = [
-  {
-    id: "PK001",
-    food: "Cooked Meals",
-    donor: "Sunrise Hotel",
-    volunteer: "Rahul Jadhav",
-    date: "24 Nov 2026",
-    status: "Approved",
-  },
-  {
-    id: "PK002",
-    food: "Bakery Items",
-    donor: "City Bakery",
-    volunteer: "Priya Patil",
-    date: "25 Nov 2026",
-    status: "Pending",
-  },
-  {
-    id: "PK003",
-    food: "Fresh Fruits",
-    donor: "Fresh Mart",
-    volunteer: "Amit Shah",
-    date: "22 Nov 2026",
-    status: "Completed",
-  },
+// Static sample data for the UI demo. No API calls.
+const STEPS = ["Requested", "Accepted", "Volunteer assigned", "Picked up", "Delivered"];
+
+const PICKUPS = [
+  { id: "PK-101", food: "Veg biryani, 20 plates", donor: "Sample Donor A", volunteer: "Not assigned", date: "08 Dec 2026", step: 0 },
+  { id: "PK-102", food: "Chapati and sabzi, 15 plates", donor: "Sample Donor B", volunteer: "Sample Volunteer", date: "08 Dec 2026", step: 2 },
+  { id: "PK-103", food: "Bread packets, 10", donor: "Sample Donor C", volunteer: "Sample Volunteer", date: "07 Dec 2026", step: 4 },
 ];
 
+const card = { background: "#fffaf6", border: "1px solid #f0d9c6", borderRadius: 16, padding: 20, color: "#3a3138" };
+
 export default function PickupRequests() {
+  const stats = [
+    ["Total pickups", PICKUPS.length],
+    ["Pending", PICKUPS.filter((p) => p.step < 2).length],
+    ["In progress", PICKUPS.filter((p) => p.step === 2 || p.step === 3).length],
+    ["Delivered", PICKUPS.filter((p) => p.step === 4).length],
+  ];
+
   return (
     <RecipientPageShell active="/recipient/pickups">
-      <div className="rp-page">
-        <h1 className="rp-page-title">Pickup Requests</h1>
-        <p className="rp-page-subtitle">
-          View your food pickup requests and delivery progress.
-        </p>
+      <h1>Pickup Requests</h1>
+      <p>Track each request from food donor to delivery. Showing sample data.</p>
 
-        <div className="rp-stats">
-          <div className="rp-stat-card">
-            <div className="rp-stat-icon">🚚</div>
-            <p>Total Pickups</p>
-            <h2>03</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 16, margin: "24px 0" }}>
+        {stats.map(([label, value]) => (
+          <div key={label} style={card}>
+            <div>{label}</div>
+            <strong style={{ fontSize: 32 }}>{value}</strong>
           </div>
-
-          <div className="rp-stat-card">
-            <div className="rp-stat-icon">⌛</div>
-            <p>Pending</p>
-            <h2>01</h2>
-          </div>
-
-          <div className="rp-stat-card">
-            <div className="rp-stat-icon">✓</div>
-            <p>Approved</p>
-            <h2>01</h2>
-          </div>
-
-          <div className="rp-stat-card">
-            <div className="rp-stat-icon">♡</div>
-            <p>Completed</p>
-            <h2>01</h2>
-          </div>
-        </div>
-
-        <div className="rp-card">
-          <div className="rp-card-heading">
-            <h3>Pickup History</h3>
-          </div>
-
-          <div className="rp-table-wrap">
-            <table className="rp-table">
-              <thead>
-                <tr>
-                  <th>Pickup ID</th>
-                  <th>Food</th>
-                  <th>Donor</th>
-                  <th>Volunteer</th>
-                  <th>Pickup Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {pickups.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.id}</td>
-                    <td>{item.food}</td>
-                    <td>{item.donor}</td>
-                    <td>{item.volunteer}</td>
-                    <td>{item.date}</td>
-                    <td>
-                      <span
-                        className={`rp-status ${
-                          item.status === "Completed"
-                            ? "completed"
-                            : item.status === "Pending"
-                            ? "pending"
-                            : ""
-                        }`}
-                      >
-                        {item.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        ))}
       </div>
+
+      {PICKUPS.map((p) => (
+        <section key={p.id} style={{ ...card, marginBottom: 16 }}>
+          <h3 style={{ margin: 0 }}>{p.food}</h3>
+          <p style={{ margin: "6px 0 18px" }}>
+            {p.id}, from {p.donor}. Volunteer: {p.volunteer}. Date: {p.date}
+          </p>
+
+          <ol style={{ display: "flex", gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
+            {STEPS.map((name, i) => {
+              const done = i <= p.step;
+              return (
+                <li key={name} aria-current={i === p.step ? "step" : undefined} style={{ flex: 1, fontSize: 13 }}>
+                  <div style={{ height: 8, borderRadius: 4, background: done ? "#e98322" : "#f3e3d5", marginBottom: 8 }} />
+                  <span style={{ fontWeight: i === p.step ? 700 : 400, opacity: done ? 1 : 0.6 }}>
+                    {done ? "✓ " : ""}{name}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
     </RecipientPageShell>
   );
 }

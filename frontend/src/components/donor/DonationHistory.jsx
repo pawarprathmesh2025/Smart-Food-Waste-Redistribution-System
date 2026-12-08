@@ -1,39 +1,28 @@
-
-import { useEffect, useState } from "react";
 import DonorPageShell from "./DonorPageShell";
-import { getDonorHistory } from "../../services/donorService";
-import { formatDate, formatQuantity } from "../../utils/helpers";
+
+// Sample data for the UI prototype. No API calls.
+const history = [
+  { id: "PR003", food: "Dal rice", recipient: "Sample Organization A", plates: 25, date: "08 Dec 2026" },
+  { id: "PR004", food: "Veg biryani", recipient: "Sample Organization B", plates: 30, date: "08 Dec 2026" },
+  { id: "PR005", food: "Chapati and sabzi", recipient: "Sample Organization A", plates: 15, date: "08 Dec 2026" },
+];
 
 export default function DonationHistory() {
-  const [rows, setRows] = useState([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getDonorHistory()
-      .then(setRows)
-      .catch((err) => setError(err.message || "Could not load donation history."));
-  }, []);
-
-  const completed = rows.filter((r) => r.status === "DELIVERED" || r.status === "COMPLETED");
-  const history = completed.map((r) => ({
-    id: `PR${String(r.id).padStart(3, "0")}`,
-    food: r.food,
-    recipient: r.recipient,
-    quantity: formatQuantity(r.quantity, r.unit),
-    date: formatDate(r.scheduledPickupAt),
-  }));
-  const organizations = new Set(completed.map((r) => r.recipientId)).size;
-  const totalFood = completed.reduce((sum, r) => sum + r.quantity, 0);
+  const organizations = new Set(history.map((r) => r.recipient)).size;
+  const totalPlates = history.reduce((sum, r) => sum + r.plates, 0);
 
   return (
     <DonorPageShell active="/donor/history">
       <div className="dp-page">
         <h1 className="dp-page-title">Donation History</h1>
         <p className="dp-page-subtitle">
-          Review your completed donations and the impact of your contributions.
+          Review your completed donations and the impact of your contributions. Showing sample data.
         </p>
 
-        <div className="dp-history-stats">
+        <div
+          className="dp-history-stats"
+          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20, marginBottom: 24 }}
+        >
           <div className="dp-card">
             <span>♡</span>
             <p>Total Completed Donations</p>
@@ -43,7 +32,7 @@ export default function DonationHistory() {
           <div className="dp-card">
             <span>♧</span>
             <p>Total Food Donated</p>
-            <h2>{formatQuantity(totalFood)}</h2>
+            <h2>{totalPlates} plates</h2>
           </div>
 
           <div className="dp-card">
@@ -70,17 +59,12 @@ export default function DonationHistory() {
               </thead>
 
               <tbody>
-                {history.length === 0 && (
-                  <tr>
-                    <td colSpan="6" className="dp-empty">{error || "No completed donations yet."}</td>
-                  </tr>
-                )}
                 {history.map((item) => (
                   <tr key={item.id}>
                     <td>{item.id}</td>
                     <td>{item.food}</td>
                     <td>{item.recipient}</td>
-                    <td>{item.quantity}</td>
+                    <td>{item.plates} plates</td>
                     <td>{item.date}</td>
                     <td>
                       <span className="dp-status">Completed</span>

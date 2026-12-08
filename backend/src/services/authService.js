@@ -36,7 +36,9 @@ export const validateRegistration = (body = {}) => {
     area: String(body.area || "").trim() || null,
     city: String(body.city || "").trim() || "Pune",
     state: String(body.state || "").trim() || "Maharashtra",
-    pincode: String(body.pincode || "").trim() || null
+    pincode: String(body.pincode || "").trim() || null,
+    organization_type: String(body.organization_type || "OTHER").trim().toUpperCase(),
+    vehicle_type: String(body.vehicle_type || "BIKE").trim().toUpperCase()
   };
 };
 
@@ -58,19 +60,31 @@ export const registerUser = async (input) => {
       [data.role_id, data.first_name, data.last_name, data.email, password_hash, data.phone]
     );
 
+    const autoVerify = String(process.env.AUTO_VERIFY_DONORS ?? "true").toLowerCase() !== "false";
+    const verification = autoVerify ? "VERIFIED" : "PENDING";
+
+    const [locResult] = await conn.query(
+      `INSERT INTO locations (address, area, city, state, pincode) VALUES (?, ?, ?, ?, ?)`,
+      [data.address, data.area, data.city, data.state, data.pincode]
+    );
+
     if (data.role_id === ROLES.DONOR) {
-      const [locResult] = await conn.query(
-        `INSERT INTO locations (address, area, city, state, pincode) VALUES (?, ?, ?, ?, ?)`,
-        [data.address, data.area, data.city, data.state, data.pincode]
-      );
-
-      const autoVerify = String(process.env.AUTO_VERIFY_DONORS ?? "true").toLowerCase() !== "false";
-
       await conn.query(
-        `INSERT INTO food_donors (user_id, location_id, organization_name, donor_type, verification_status)
-         VALUES (?, ?, ?, ?, ?)`,
-        [userResult.insertId, locResult.insertId, data.organization_name, data.donor_type,
-         autoVerify ? "VERIFIED" : "PENDING"]
+        `INSERT INTO food_donors (user_id, location_id, organization_name, donor_type, registration_date, verification_status)
+         VALUES (?, ?, ?, ?, CURDATE(), ?)`,
+        [userResult.insertId, locResult.insertId, data.organization_name, data.donor_type, verification]
+      );
+    } else if (data.role_id === ROLES.RECIPIENT) {
+      await conn.query(
+        `INSERT INTO recipient_organizations (user_id, location_id, organization_name, organization_type, verification_status, registration_date)
+         VALUES (?, ?, ?, ?, ?, CURDATE())`,
+        [userResult.insertId, locResult.insertId, data.organization_name, data.organization_type, verification]
+      );
+    } else if (data.role_id === ROLES.VOLUNTEER) {
+      await conn.query(
+        `INSERT INTO volunteers (user_id, location_id, vehicle_type, verification_status)
+         VALUES (?, ?, ?, ?)`,
+        [userResult.insertId, locResult.insertId, data.vehicle_type, verification]
       );
     }
 

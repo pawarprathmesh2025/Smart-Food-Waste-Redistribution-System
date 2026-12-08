@@ -12,14 +12,34 @@ import aiRoutes from "./routes/aiRoutes.js";
 import deliveryRoutes from "./routes/deliveryRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
+import volunteerRoutes from "./routes/volunteerRoutes.js";
+import recipientRoutes from "./routes/recipientRoutes.js";
+import requirementRoutes from "./routes/requirementRoutes.js";
+import pickupRoutes from "./routes/pickupRoutes.js";
+import transactionRoutes from "./routes/transactionRoutes.js";
+
+
 
 const app = express();
 
+// Local Vite origins, allowed outside production
+const devOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174"
+];
+
 // CORS: FRONTEND_URL may hold several comma-separated origins
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://127.0.0.1:5173")
+const envOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, "")) // browsers send no trailing slash
   .filter(Boolean);
+
+const allowedOrigins =
+  process.env.NODE_ENV === "production"
+    ? envOrigins
+    : [...devOrigins, ...envOrigins];
 
 app.use(
   cors({
@@ -47,6 +67,11 @@ app.use("/api/donor", donorRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/locations", locationRoutes);
+app.use("/api/volunteers", volunteerRoutes);
+app.use("/api/recipients", recipientRoutes);
+app.use("/api/requirements", requirementRoutes);
+app.use("/api/pickups", pickupRoutes);
+app.use("/api/transactions", transactionRoutes);
 
 // Must stay last
 app.use(notFound);
